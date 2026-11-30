@@ -48,10 +48,35 @@ frappe.ui.form.on("Purchase Order", {
 		}
 	},
 
+	refresh(frm) {
+		// Create -> Bank Guarantee: opens a new Bank Guarantee pre-filled from this PO.
+		// Once submitted, it shows up in this PO's "Bank Guarantee" tab.
+		if (frm.doc.docstatus === 1 && !["Closed", "Delivered"].includes(frm.doc.status)) {
+			frm.add_custom_button(
+				__("Bank Guarantee"),
+				() =>
+					frappe.model.open_mapped_doc({
+						method: "daybook.buying.purchase_order.bank_guarantee.make_bank_guarantee",
+						frm,
+					}),
+				__("Create")
+			);
+		}
+	},
+
 	project(frm) {
 		// Plant / Site chosen for the previous project may not belong to the new one.
 		for (const fieldname of Object.keys(PROJECT_LINK_FIELDS)) {
 			if (frm.doc[fieldname]) frm.set_value(fieldname, null);
 		}
+	},
+});
+
+// Bank Guarantee tab: Supplier / Purchase Order on each row come from the PO
+// (the server sets them again on save).
+frappe.ui.form.on("Purchase Order Bank Guarantee", {
+	bank_guarantees_add(frm, cdt, cdn) {
+		frappe.model.set_value(cdt, cdn, "supplier", frm.doc.supplier);
+		if (!frm.is_new()) frappe.model.set_value(cdt, cdn, "purchase_order", frm.doc.name);
 	},
 });

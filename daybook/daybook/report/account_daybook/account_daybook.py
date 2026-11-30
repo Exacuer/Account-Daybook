@@ -1720,6 +1720,70 @@ def get_gl_entries_by_voucher(companies=None):
     return gl_map
 
 
+# Reference Doc sources per parent doctype: (child table, link field, linked doctype).
+# A linked doctype of None means the child row carries it in `reference_type` (Journal Entry).
+REFERENCE_FIELDS = {
+    "Sales Invoice": [
+        ("Sales Invoice Item", "sales_order", "Sales Order"),
+        ("Sales Invoice Item", "delivery_note", "Delivery Note"),
+    ],
+    "Purchase Invoice": [
+        ("Purchase Invoice Item", "purchase_order", "Purchase Order"),
+        ("Purchase Invoice Item", "purchase_receipt", "Purchase Receipt"),
+    ],
+    "Purchase Receipt": [("Purchase Receipt Item", "purchase_order", "Purchase Order")],
+    "Delivery Note": [
+        ("Delivery Note Item", "against_sales_order", "Sales Order"),
+        ("Delivery Note Item", "against_sales_invoice", "Sales Invoice"),
+    ],
+    "Sales Order": [("Sales Order Item", "prevdoc_docname", "Quotation")],
+    "Purchase Order": [
+        ("Purchase Order Item", "material_request", "Material Request"),
+        ("Purchase Order Item", "supplier_quotation", "Supplier Quotation"),
+    ],
+    "Journal Entry": [("Journal Entry Account", "reference_name", None)],
+    "Expense Claim": [("Expense Claim Advance", "employee_advance", "Employee Advance")],
+}
+
+
+def get_reference_links(doctype, names):
+    """{parent name: [(linked doctype, linked name), ...]} for every document in `names`, in one
+    query per child table field instead of one query per document."""
+    out = {}
+    if not names:
+        return out
+
+    for child_doctype, field, linked_doctype in REFERENCE_FIELDS.get(doctype, []):
+        if not frappe.db.exists("DocType", child_doctype) or not frappe.get_meta(child_doctype).has_field(field):
+            continue
+
+        fields = ["parent", field] + (["reference_type"] if linked_doctype is None else [])
+        rows = frappe.get_all(
+            child_doctype,
+            filters={"parent": ["in", names], "parenttype": doctype, field: ["is", "set"]},
+            fields=fields,
+            order_by="idx asc",
+        )
+        for row in rows:
+            link = (linked_doctype or row.get("reference_type"), row.get(field))
+            if not link[0]:
+                continue
+            links = out.setdefault(row.parent, [])
+            if link not in links:
+                links.append(link)
+    return out
+
+
+def reference_row_values(links):
+    """`reference_doc` keeps the plain names (for Excel / search); `reference_links` lets
+    account_daybook.js render each one as a clickable link to its own doctype."""
+    links = links or []
+    return {
+        "reference_doc": ", ".join(name for _dt, name in links) or None,
+        "reference_links": [list(link) for link in links],
+    }
+
+
 def execute(filters=None):
     filters = filters or {}
     company_filter = get_company_list(filters.get("company"))
@@ -1867,6 +1931,7 @@ def execute(filters=None):
             filters_dict[date_field] = ["between", [filters["from_date"], filters["to_date"]]]
 
         records = frappe.get_all(doctype, filters=filters_dict, fields=fields, ignore_permissions=True)
+        reference_links_map = get_reference_links(doctype, [r.name for r in records])
 
         for rec in records:
             name = rec.get("name")
@@ -1922,25 +1987,11 @@ def execute(filters=None):
             elif total_debit:
                 doc_totals[doctype] += total_debit
 
-            # Build reference_doc from child tables where applicable
-            reference_doc = None
-            if doctype in ["Sales Invoice", "Purchase Invoice", "Purchase Receipt", "Delivery Note"]:
-                child_table = {
-                    "Sales Invoice": ("Sales Invoice Item", "sales_order"),
-                    "Purchase Invoice": ("Purchase Invoice Item", "purchase_order"),
-                    "Purchase Receipt": ("Purchase Receipt Item", "sales_order"),
-                    "Delivery Note": ("Delivery Note Item", "against_sales_order"),
-                }
-                item_table, reference_field = child_table[doctype]
-                references = frappe.get_all(item_table, filters={"parent": name}, fields=[reference_field])
-                ref_set = set([r[reference_field] for r in references if r.get(reference_field)])
-                reference_doc = ", ".join(ref_set) if ref_set else None
-
             # Use "Main" for parent rows
             base_row = {
                 "doctype": doctype,
                 "doc_name": name,
-                "reference_doc": reference_doc,
+                **reference_row_values(reference_links_map.get(name)),
 
                 "grand_total": grand_total,
                 "rounded_total": rounded_total,
@@ -2053,7 +2104,7 @@ def execute(filters=None):
                 data.append({
                     "doctype": "GL Entry",
                     "doc_name": getattr(gle, "name", None),
-                    "reference_doc": name,
+                    **reference_row_values([(doctype, name)]),
 
                     "account": getattr(gle, "account", None),
                     "debit": debit_val,
@@ -2122,7 +2173,7 @@ def execute(filters=None):
                 data.append({
                     "doctype": "Payment Entry",
                     "doc_name": payment_entry.name,
-                    "reference_doc": name,
+                    **reference_row_values([(doctype, name)]),
 
                     "grand_total": payment_entry.paid_amount,
                     "account": payment_entry.paid_from if getattr(payment_entry, "payment_type", None) == "Receive" else payment_entry.paid_to,

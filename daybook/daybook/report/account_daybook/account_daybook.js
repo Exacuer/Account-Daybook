@@ -49,6 +49,19 @@ frappe.query_reports["Account Daybook"] = {
     onload: function (report) {
         daybook_use_multi_field_add_column(report);
     },
+
+    // Reference Doc: every referenced document is a link to its own form.
+    formatter: function (value, row, column, data, default_formatter) {
+        if (column.fieldname === "reference_doc" && data && (data.reference_links || []).length) {
+            return data.reference_links
+                .map(([doctype, name]) => {
+                    const url = frappe.utils.get_form_link(doctype, name);
+                    return `<a href="${url}" title="${frappe.utils.escape_html(__(doctype))}">${frappe.utils.escape_html(name)}</a>`;
+                })
+                .join(", ");
+        }
+        return default_formatter(value, row, column, data);
+    },
 };
 
 const DAYBOOK_REPORT_NAME = "Account Daybook";

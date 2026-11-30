@@ -2,6 +2,7 @@
 
 import frappe
 from frappe import _
+from frappe.utils import getdate
 
 from daybook.buying.purchase_order.po_type import determine_po_type
 from daybook.projects.project.queries import get_project_links
@@ -10,6 +11,35 @@ from daybook.projects.project.queries import get_project_links
 def validate(doc, method=None):
 	set_po_type(doc)
 	validate_project_plant_and_site(doc)
+	validate_bank_guarantees(doc)
+
+
+def before_update_after_submit(doc, method=None):
+	# The Bank Guarantee table stays editable after submit; validate() does not run then.
+	validate_bank_guarantees(doc)
+
+
+def validate_bank_guarantees(doc):
+	"""Fill Supplier / Purchase Order on every BG row and check the BG dates and numbers."""
+	seen = set()
+	for row in doc.get("bank_guarantees"):
+		row.supplier = doc.supplier
+		row.purchase_order = doc.name
+
+		bg_no = (row.bank_guarantee_no or "").strip()
+		if bg_no in seen:
+			frappe.throw(
+				_("Row #{0}: Bank Guarantee No. {1} is already added.").format(row.idx, frappe.bold(bg_no)),
+				title=_("Duplicate Bank Guarantee"),
+			)
+		seen.add(bg_no)
+
+		if row.bg_amount is not None and row.bg_amount <= 0:
+			frappe.throw(_("Row #{0}: BG Amount must be greater than zero.").format(row.idx))
+		if row.bg_date and row.bg_expiry_date and getdate(row.bg_expiry_date) < getdate(row.bg_date):
+			frappe.throw(_("Row #{0}: BG Expiry Date cannot be before BG Date.").format(row.idx))
+		if row.bg_expiry_date and row.claim_expiry_date and getdate(row.claim_expiry_date) < getdate(row.bg_expiry_date):
+			frappe.throw(_("Row #{0}: Claim Expiry Date cannot be before BG Expiry Date.").format(row.idx))
 
 
 def set_po_type(doc):
