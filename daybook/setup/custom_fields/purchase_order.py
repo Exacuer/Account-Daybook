@@ -4,6 +4,8 @@
 - Purchase Order Item.po_type  ("Item Type"): selected by the user on each row.
 - Purchase Order.plant / site  (Accounting Dimensions section, below Cost Center / Project):
   only the Plants / Sites added to the selected Project can be chosen.
+- Purchase Order "Bank Guarantee" tab (after Terms): table of Purchase Order Bank Guarantee
+  rows; editable after submit, since BGs usually arrive after the PO is issued.
 
 Values are set on the server in daybook.buying.purchase_order.events and refreshed live
 in the form by public/js/buying/purchase_order.js.
@@ -40,6 +42,25 @@ CUSTOM_FIELDS = {
 			"fieldtype": "Link",
 			"options": "Sites",
 			"insert_after": "project",  # right column, below Project
+			"module": "Daybook",
+		},
+		{
+			"fieldname": "bank_guarantee_tab",
+			"label": "Bank Guarantee",
+			"fieldtype": "Tab Break",
+			"insert_after": "terms",  # after the Terms tab
+			# Shown only once a Bank Guarantee has been submitted against this PO
+			# (submit adds the row, cancel removes it).
+			"depends_on": "eval:(doc.bank_guarantees || []).length > 0",
+			"module": "Daybook",
+		},
+		{
+			"fieldname": "bank_guarantees",
+			"label": "Bank Guarantees",
+			"fieldtype": "Table",
+			"options": "Purchase Order Bank Guarantee",
+			"insert_after": "bank_guarantee_tab",
+			"allow_on_submit": 1,
 			"module": "Daybook",
 		},
 	],

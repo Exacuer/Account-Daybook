@@ -155,9 +155,15 @@ doc_events = {
 	},
 	"Purchase Order": {
 		"validate": "daybook.buying.purchase_order.events.validate",
+		"before_update_after_submit": "daybook.buying.purchase_order.events.before_update_after_submit",
 	},
 	"Project": {
 		"validate": "daybook.projects.project.events.validate",
+	},
+	"Bank Guarantee": {
+		"validate": "daybook.buying.purchase_order.bank_guarantee.validate",
+		"on_submit": "daybook.buying.purchase_order.bank_guarantee.on_submit",
+		"on_cancel": "daybook.buying.purchase_order.bank_guarantee.on_cancel",
 	},
 }
 
