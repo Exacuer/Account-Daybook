@@ -9,7 +9,7 @@ only on the company's first row, like the "High-Level Scope of Work" sheet.
 Company.segment is visible; Company.project / plant / site are hidden custom fields
 (see daybook.setup.custom_fields.company). The Plant is the Profit Centre.
 
-Only "Project Name" and "Cost Centre Code" are clickable: each row also carries the hidden
+"Company" is a Link column. "Project Name" and "Cost Centre Code" are clickable too: each row also carries the hidden
 document names `project` / `cost_center`, which org_structure.js turns into links.
 
 Transaction columns (Sales Orders, Purchase Orders, GRN, Payment Entries, ...) show, on the
@@ -65,7 +65,7 @@ def get_columns():
 
 def get_org_columns():
 	return [
-		{"label": _("Company"), "fieldname": "company", "fieldtype": "Data", "width": 180},
+		{"label": _("Company"), "fieldname": "company", "fieldtype": "Link", "options": "Company", "width": 180},
 		{"label": _("Segment"), "fieldname": "segment", "fieldtype": "Data", "width": 120},
 		{"label": _("Plant"), "fieldname": "plant", "fieldtype": "Data", "width": 150},
 		{"label": _("Site"), "fieldname": "site", "fieldtype": "Data", "width": 130},
