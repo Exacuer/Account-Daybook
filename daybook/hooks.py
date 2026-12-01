@@ -226,12 +226,12 @@ doc_events = {
 
 # Request Events
 # ----------------
-# before_request = ["daybook.utils.before_request"]
+before_request = ["daybook.daybook.report_attachment.patch_query_report_run"]
 # after_request = ["daybook.utils.after_request"]
 
 # Job Events
 # ----------
-# before_job = ["daybook.utils.before_job"]
+before_job = ["daybook.daybook.report_attachment.patch_query_report_run"]
 # after_job = ["daybook.utils.after_job"]
 
 # User Data Protection
