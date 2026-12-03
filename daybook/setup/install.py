@@ -17,6 +17,7 @@ from daybook.setup.custom_fields import (
 	purchase_order,
 	terms_and_conditions,
 )
+from daybook.setup.workflows import bank_guarantee_action
 
 SETUP_STEPS = (
 	purchase_order.setup,
@@ -24,6 +25,7 @@ SETUP_STEPS = (
 	company.setup,
 	bank_guarantee.setup,
 	terms_and_conditions.setup,
+	bank_guarantee_action.setup,
 )
 
 

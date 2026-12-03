@@ -4,6 +4,8 @@
   Bank Guarantee pre-filled from the PO (button in public/js/buying/purchase_order.js).
 - Bank Guarantee submit: the BG is added as a row in the PO's "Bank Guarantee" tab
   (Purchase Order Bank Guarantee table); cancel removes that row again.
+- Return (full or partial) / Extend: a Bank Guarantee Action, applied on approval; sync_po_row()
+  then copies the BG's new status, balance and dates to the PO row.
 """
 
 import frappe
@@ -41,7 +43,9 @@ def is_po_bank_guarantee(doc):
 
 
 def validate(doc, method=None):
-	"""Bank Guarantee validate: a PO BG needs the dates the PO tab requires."""
+	"""Bank Guarantee validate: a new BG starts Active with its full amount; a PO BG needs the PO tab's dates."""
+	doc.bg_status = "Active"
+	doc.balance_amount = doc.amount
 	if not is_po_bank_guarantee(doc):
 		return
 	if doc.amount is not None and doc.amount <= 0:
@@ -70,6 +74,8 @@ def on_submit(doc, method=None):
 			"bg_amount": doc.amount,
 			"bg_expiry_date": doc.end_date,
 			"claim_expiry_date": doc.claim_expiry_date,
+			"bg_status": doc.bg_status,
+			"balance_amount": doc.balance_amount,
 			"bank_name": doc.bank,
 			"attachment": doc.attachment,
 			"remarks": doc.remarks,
@@ -86,6 +92,24 @@ def on_cancel(doc, method=None):
 	if len(rows) != len(po.get("bank_guarantees")):
 		po.set("bank_guarantees", rows)
 		save_po(po)
+
+
+def sync_po_row(bg):
+	"""Copy a BG's status, balance and dates, changed by a Bank Guarantee Action, to its PO row."""
+	if not is_po_bank_guarantee(bg) or not frappe.db.exists(PO, bg.reference_docname):
+		return
+	po = frappe.get_doc(PO, bg.reference_docname)
+	for row in po.get("bank_guarantees"):
+		if row.bank_guarantee == bg.name:
+			row.update(
+				{
+					"bg_status": bg.bg_status,
+					"balance_amount": bg.balance_amount,
+					"bg_expiry_date": bg.end_date,
+					"claim_expiry_date": bg.claim_expiry_date,
+				}
+			)
+	save_po(po)
 
 
 def save_po(po):

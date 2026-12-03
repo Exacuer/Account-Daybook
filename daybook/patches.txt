@@ -6,3 +6,4 @@
 # Patches added in this section will be executed after doctypes are migrated
 #daybook.patches.v0_0.backfill_po_type
 daybook.patches.create_read_role_assign_permission_to_all_doctype
+daybook.patches.v0_0.backfill_bank_guarantee_balance

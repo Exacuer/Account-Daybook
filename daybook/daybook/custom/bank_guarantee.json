@@ -216,7 +216,18 @@
  ],
  "custom_perms": [],
  "doctype": "Bank Guarantee",
- "links": [],
+ "links": [
+  {
+   "doctype": "DocType Link",
+   "parent": "Bank Guarantee",
+   "parentfield": "links",
+   "parenttype": "DocType",
+   "link_doctype": "Bank Guarantee Action",
+   "link_fieldname": "bank_guarantee",
+   "group": "Actions",
+   "custom": 1
+  }
+ ],
  "property_setters": [
   {
    "_assign": null,

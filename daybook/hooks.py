@@ -50,6 +50,7 @@ app_include_js = [
 # include js in doctype views
 doctype_js = {
 	"Purchase Order": "public/js/buying/purchase_order.js",
+	"Bank Guarantee": "public/js/accounts/bank_guarantee.js",
 }
 # doctype_js = {"doctype" : "public/js/doctype.js"}
 # doctype_list_js = {"doctype" : "public/js/doctype_list.js"}
