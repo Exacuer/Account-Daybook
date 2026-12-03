@@ -30,6 +30,7 @@ app_license = "mit"
 app_include_js = [
 	"/assets/daybook/report_column_settings.js",
 	"/assets/daybook/financial_statement_export.js",
+	"/assets/daybook/financial_report_template_filter.js",
 ]
 
 # include js, css files in header of web template
