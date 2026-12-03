@@ -10,13 +10,20 @@ Manual run:
 
 import frappe
 
-from daybook.setup.custom_fields import bank_guarantee, company, project, purchase_order
+from daybook.setup.custom_fields import (
+	bank_guarantee,
+	company,
+	project,
+	purchase_order,
+	terms_and_conditions,
+)
 
 SETUP_STEPS = (
 	purchase_order.setup,
 	project.setup,
 	company.setup,
 	bank_guarantee.setup,
+	terms_and_conditions.setup,
 )
 
 
