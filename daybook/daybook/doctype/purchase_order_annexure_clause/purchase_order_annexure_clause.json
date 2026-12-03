@@ -1,0 +1,54 @@
+{
+ "actions": [],
+ "creation": "2026-12-03 12:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "clause_heading",
+  "terms_template",
+  "details"
+ ],
+ "fields": [
+  {
+   "fieldname": "clause_heading",
+   "fieldtype": "Select",
+   "label": "Heading",
+   "options": "\nScope of Work\nWork Completion Period\nTerms of Payment\nPrice Basis\nTaxes & Duties\nWith-holding Tax\nLiquidated Damages for Delay in Services Rendered\nForce Majeure\nObservance of Secrecy\nLimitation of Liability\nIndemnification\nArbitration\nConsequential Losses\nTermination\nOrder Acceptance\nGoverning Law and Jurisdiction\nGeneral",
+   "reqd": 1,
+   "in_list_view": 1,
+   "columns": 2
+  },
+  {
+   "fieldname": "terms_template",
+   "fieldtype": "Link",
+   "label": "Template",
+   "options": "Terms and Conditions",
+   "in_list_view": 1,
+   "columns": 2,
+   "description": "Only templates of the selected Heading are listed. Selecting one loads its text into Details."
+  },
+  {
+   "fieldname": "details",
+   "fieldtype": "Text Editor",
+   "label": "Details",
+   "reqd": 1,
+   "in_list_view": 1,
+   "columns": 6,
+   "description": "Loaded from the Template; changes here apply to this Purchase Order only."
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "istable": 1,
+ "links": [],
+ "modified": "2026-12-03 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Daybook",
+ "name": "Purchase Order Annexure Clause",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

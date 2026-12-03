@@ -4,6 +4,8 @@
 - Purchase Order Item.po_type  ("Item Type"): selected by the user on each row.
 - Purchase Order.plant / site  (Accounting Dimensions section, below Cost Center / Project):
   only the Plants / Sites added to the selected Project can be chosen.
+- Purchase Order "Annexure-A" table (Terms tab, below Terms and Conditions): table of
+  Purchase Order Annexure Clause rows (see daybook.buying.purchase_order.annexure).
 - Purchase Order "Bank Guarantee" tab (after Terms): table of Purchase Order Bank Guarantee
   rows; editable after submit, since BGs usually arrive after the PO is issued.
 
@@ -45,10 +47,23 @@ CUSTOM_FIELDS = {
 			"module": "Daybook",
 		},
 		{
+			# No Section Break of its own on purpose: a custom Section Break inserted after
+			# "terms" is pushed past the next Tab Break by Frappe's Meta.sort_fields and lands
+			# in the More Info tab. A plain field after "terms" stays in the Terms tab.
+			"fieldname": "annexure_clauses",
+			"label": "Annexure-A (Terms and Conditions of the Service Order)",
+			"fieldtype": "Table",
+			"options": "Purchase Order Annexure Clause",
+			"insert_after": "terms",  # Terms tab, below Terms and Conditions
+			"description": "Select a Heading, then a Template; its text is loaded into Details. "
+			"Use Get Default Clauses to add all standard clauses at once.",
+			"module": "Daybook",
+		},
+		{
 			"fieldname": "bank_guarantee_tab",
 			"label": "Bank Guarantee",
 			"fieldtype": "Tab Break",
-			"insert_after": "terms",  # after the Terms tab
+			"insert_after": "annexure_clauses",  # after the Terms tab
 			# Shown only once a Bank Guarantee has been submitted against this PO
 			# (submit adds the row, cancel removes it).
 			"depends_on": "eval:(doc.bank_guarantees || []).length > 0",

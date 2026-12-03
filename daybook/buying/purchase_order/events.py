@@ -4,6 +4,7 @@ import frappe
 from frappe import _
 from frappe.utils import getdate
 
+from daybook.buying.purchase_order.annexure import validate_annexure
 from daybook.buying.purchase_order.po_type import determine_po_type
 from daybook.projects.project.queries import get_project_links
 
@@ -12,6 +13,7 @@ def validate(doc, method=None):
 	set_po_type(doc)
 	validate_project_plant_and_site(doc)
 	validate_bank_guarantees(doc)
+	validate_annexure(doc)
 
 
 def before_update_after_submit(doc, method=None):
