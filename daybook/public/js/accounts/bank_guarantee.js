@@ -4,6 +4,7 @@ const BG_STATUS_INDICATORS = {
 	Active: "green",
 	Extended: "blue",
 	"Partially Returned": "orange",
+	"Partially Returned & Extended": "purple",
 	Returned: "gray",
 };
 

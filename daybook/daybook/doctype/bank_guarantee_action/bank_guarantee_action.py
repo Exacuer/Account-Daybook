@@ -14,6 +14,7 @@ EXTEND = "Extend"
 ACTIVE = "Active"
 EXTENDED = "Extended"
 PARTIALLY_RETURNED = "Partially Returned"
+PARTIALLY_RETURNED_AND_EXTENDED = "Partially Returned & Extended"
 RETURNED = "Returned"
 
 
@@ -83,14 +84,18 @@ class BankGuaranteeAction(Document):
 		)
 
 	def get_values_after_action(self):
+		was_extended = self.current_status in (EXTENDED, PARTIALLY_RETURNED_AND_EXTENDED)
+		was_partially_returned = self.current_status in (PARTIALLY_RETURNED, PARTIALLY_RETURNED_AND_EXTENDED)
 		if self.action_type == EXTEND:
 			return {
-				"bg_status": EXTENDED if self.current_status == ACTIVE else self.current_status,
+				"bg_status": get_bg_status(is_extended=True, is_partially_returned=was_partially_returned),
 				"end_date": self.new_end_date,
 				"claim_expiry_date": self.new_claim_expiry_date or self.current_claim_expiry_date,
 			}
 		return {
-			"bg_status": PARTIALLY_RETURNED if self.balance_after else RETURNED,
+			"bg_status": get_bg_status(is_extended=was_extended, is_partially_returned=True)
+			if self.balance_after
+			else RETURNED,
 			"balance_amount": self.balance_after,
 		}
 
@@ -125,3 +130,11 @@ class BankGuaranteeAction(Document):
 				_("Cancel the later action {0} on this Bank Guarantee first.").format(frappe.bold(later)),
 				title=_("Not the Latest Action"),
 			)
+
+
+def get_bg_status(is_extended, is_partially_returned):
+	if is_extended and is_partially_returned:
+		return PARTIALLY_RETURNED_AND_EXTENDED
+	if is_partially_returned:
+		return PARTIALLY_RETURNED
+	return EXTENDED if is_extended else ACTIVE

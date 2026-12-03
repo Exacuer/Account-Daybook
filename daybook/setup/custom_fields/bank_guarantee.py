@@ -9,7 +9,7 @@ On submit the BG is copied into the PO's "Bank Guarantee" tab
 
 from frappe.custom.doctype.custom_field.custom_field import create_custom_fields
 
-BG_STATUSES = ("Active", "Extended", "Partially Returned", "Returned")
+BG_STATUSES = ("Active", "Extended", "Partially Returned", "Partially Returned & Extended", "Returned")
 
 CUSTOM_FIELDS = {
 	"Bank Guarantee": [

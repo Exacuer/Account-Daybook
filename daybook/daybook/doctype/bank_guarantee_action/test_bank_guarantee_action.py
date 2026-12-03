@@ -83,6 +83,33 @@ class TestBankGuaranteeAction(IntegrationTestCase):
 		bg.reload()
 		self.assertEqual((bg.bg_status, getdate(bg.end_date)), ("Active", getdate(old_end_date)))
 
+	def test_partial_return_and_extend_in_either_order(self):
+		for first, second in ((("Return", 300), ("Extend", None)), (("Extend", None), ("Return", 300))):
+			bg = make_bank_guarantee(1000)
+			statuses = []
+			for action_type, amount in (first, second):
+				if action_type == "Return":
+					make_action(bg, "Return", return_amount=amount)
+				else:
+					make_action(bg, "Extend", new_end_date=add_days(bg.end_date, 30))
+				bg.reload()
+				statuses.append(bg.bg_status)
+			self.assertEqual(statuses[-1], "Partially Returned & Extended")
+			self.assertIn(statuses[0], ("Partially Returned", "Extended"))
+
+		make_action(bg, "Return", return_amount=700)
+		bg.reload()
+		self.assertEqual((bg.bg_status, bg.balance_amount), ("Returned", 0))
+
+	def test_cancel_restores_combined_status(self):
+		bg = make_bank_guarantee(1000)
+		make_action(bg, "Return", return_amount=200)
+		bg.reload()
+		extend = make_action(bg, "Extend", new_end_date=add_days(bg.end_date, 30))
+		extend.cancel()
+		bg.reload()
+		self.assertEqual(bg.bg_status, "Partially Returned")
+
 	def test_only_latest_action_can_be_cancelled(self):
 		bg = make_bank_guarantee(1000)
 		first = make_action(bg, "Return", return_amount=100)
