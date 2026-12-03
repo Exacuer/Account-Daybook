@@ -139,9 +139,10 @@ after_migrate = "daybook.setup.install.run"
 # ---------------
 # Override standard doctype classes
 
-# override_doctype_class = {
-# 	"ToDo": "custom_app.overrides.CustomToDo"
-# }
+override_doctype_class = {
+	"Purchase Receipt": "daybook.buying.turnkey_ledger.TurnkeyPurchaseReceipt",
+	"Purchase Invoice": "daybook.buying.turnkey_ledger.TurnkeyPurchaseInvoice",
+}
 
 # Document Events
 # ---------------

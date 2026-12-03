@@ -38,3 +38,16 @@ def determine_po_type(item_types: Iterable[str | None]) -> str:
 	if TURNKEY in types:
 		return TURNKEY
 	return ""
+
+
+def is_turnkey_voucher(po_types: Iterable[str | None]) -> bool:
+	"""True when every Purchase Order a receipt/invoice is made against is Turnkey.
+
+	Raises ValueError when Turnkey and non-Turnkey Purchase Orders are mixed.
+	"""
+	types = {t or "" for t in po_types}
+	if TURNKEY not in types:
+		return False
+	if len(types) > 1:
+		raise ValueError("Turnkey and non-Turnkey Purchase Orders cannot be mixed")
+	return True

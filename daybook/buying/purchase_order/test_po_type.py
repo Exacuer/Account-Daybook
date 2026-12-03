@@ -2,7 +2,14 @@
 
 import unittest
 
-from daybook.buying.purchase_order.po_type import CAPEX, GENERAL, OPEX, TURNKEY, determine_po_type
+from daybook.buying.purchase_order.po_type import (
+	CAPEX,
+	GENERAL,
+	OPEX,
+	TURNKEY,
+	determine_po_type,
+	is_turnkey_voucher,
+)
 
 
 class TestDeterminePOType(unittest.TestCase):
@@ -25,3 +32,18 @@ class TestDeterminePOType(unittest.TestCase):
 	def test_no_classified_items_is_blank(self):
 		self.assertEqual(determine_po_type([]), "")
 		self.assertEqual(determine_po_type([None, ""]), "")
+
+
+class TestIsTurnkeyVoucher(unittest.TestCase):
+	def test_all_turnkey(self):
+		self.assertTrue(is_turnkey_voucher([TURNKEY, TURNKEY]))
+
+	def test_no_turnkey(self):
+		self.assertFalse(is_turnkey_voucher([CAPEX, OPEX, None]))
+		self.assertFalse(is_turnkey_voucher([]))
+
+	def test_mixed_raises(self):
+		with self.assertRaises(ValueError):
+			is_turnkey_voucher([TURNKEY, CAPEX])
+		with self.assertRaises(ValueError):
+			is_turnkey_voucher([TURNKEY, None])
